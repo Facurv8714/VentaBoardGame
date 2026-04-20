@@ -1,0 +1,26 @@
+{
+  "name": "ventas-board-games",
+  "version": "1.0.0",
+  "description": "Full-stack web app for tracking board game sales and quotations",
+  "private": true,
+  "workspaces": [
+    "packages/backend",
+    "packages/frontend"
+  ],
+  "scripts": {
+    "install-all": "npm install && npm install --workspaces",
+    "dev": "npm run dev --workspaces",
+    "build": "npm run build --workspaces",
+    "test": "npm run test --workspaces",
+    "backend": "npm run dev -w packages/backend",
+    "frontend": "npm run dev -w packages/frontend"
+  },
+  "keywords": [
+    "board-games",
+    "sales",
+    "quotations",
+    "invoicing"
+  ],
+  "author": "",
+  "license": "ISC"
+}
