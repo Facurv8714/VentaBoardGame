@@ -2,6 +2,19 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  :root {
+    color: #221d18;
+    font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", sans-serif;
+    --bg-paper: #f4f1ea;
+    --ink: #221d18;
+  }
+
+  html {
+    background: var(--bg-paper);
+  }
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -9,10 +22,21 @@
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-color: #f7f9fc;
+  background:
+    radial-gradient(circle at top, rgba(191, 95, 63, 0.18), transparent 24%),
+    linear-gradient(180deg, #f6efe5 0%, #f4f1ea 45%, #ece5db 100%);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+#root {
+  min-height: 100vh;
 }

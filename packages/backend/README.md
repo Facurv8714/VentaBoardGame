@@ -78,15 +78,17 @@ npm start
 - `POST /api/v1/customers` - Create customer
 - `PUT /api/v1/customers/:id` - Update customer
 - `GET /api/v1/customers/:id/quotations` - Get customer quotations
+- `GET /api/v1/customers/:id` - Get customer details
+- `DELETE /api/v1/customers/:id` - Delete customer
 
 ### Quotations
 - `GET /api/v1/quotations` - List quotations
 - `GET /api/v1/quotations/:id` - Get quotation with items
+- `GET /api/v1/quotations/number/:number` - Get quotation by number
 - `POST /api/v1/quotations` - Create quotation
 - `PUT /api/v1/quotations/:id` - Update quotation
 - `DELETE /api/v1/quotations/:id` - Delete quotation
 - `POST /api/v1/quotations/:id/send` - Send quotation
-- `GET /api/v1/quotations/:id/pdf` - Generate PDF
 
 ### Sales
 - `GET /api/v1/sales` - List sales
@@ -97,22 +99,20 @@ npm start
 
 ### Dashboard
 - `GET /api/v1/dashboard/stats` - Dashboard statistics
-- `GET /api/v1/dashboard/revenue` - Revenue analytics
+- `GET /api/v1/dashboard/revenue-trend` - Revenue trend by day
 - `GET /api/v1/dashboard/sales-by-channel` - Sales by channel
 
 ## 🏗️ Project Structure
 
 ```
 src/
-├── config/            # Configuration files
-│   └── database.ts    # Database connection
-├── models/            # Database models (TODO)
-├── routes/            # API routes (TODO)
-├── controllers/       # Request handlers (TODO)
-├── services/          # Business logic (TODO)
-├── middleware/        # Express middleware (TODO)
-├── utils/             # Helper functions (TODO)
-├── migrations/        # Database migrations (TODO)
+├── config/            # Database and ORM configuration
+├── models/            # Sequelize models and associations
+├── routes/            # API route registration
+├── controllers/       # Express request handlers
+├── services/          # Business rules and data access
+├── middleware/        # Error handling and shared middleware
+├── utils/             # Request parsing helpers
 └── index.ts           # Entry point
 ```
 
@@ -124,10 +124,11 @@ npm run test
 
 ## 📝 Development Notes
 
-- This is Phase 2 of the project - API implementation
+- Phase 2 core API is implemented and ready for database-backed verification
 - Database schema is in `src/database.sql`
-- All endpoints will follow RESTful conventions
-- Multi-currency support: CLP, ARS, and Sale prices
+- All endpoints follow RESTful conventions
+- Multi-currency quotation totals are calculated from product pricing plus item discounts
+- Revenue trend and channel analytics are available from the dashboard and sales endpoints
 
 ## 🤝 Contributing
 
