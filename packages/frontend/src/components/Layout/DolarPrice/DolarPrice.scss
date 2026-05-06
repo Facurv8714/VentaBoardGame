@@ -1,0 +1,52 @@
+.dolar-price-form {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: 1fr;
+  width: 100%;
+}
+
+.dolar-price-field {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.dolar-price-summary {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  width: 100%;
+}
+
+.dolar-price-summary-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 1.25rem;
+  background: rgba(245, 245, 244, 0.9);
+  border: 1px solid rgb(229, 229, 229);
+}
+
+.dolar-price-summary-label {
+  font-size: 0.75rem;
+  color: rgb(120, 113, 108);
+  text-transform: uppercase;
+}
+
+.dolar-price-summary-value {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: rgb(28, 25, 23);
+}
+
+.secondary-button {
+  justify-self: start;
+}
+
+@media (min-width: 640px) {
+  .dolar-price-form {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+  }
+}

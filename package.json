@@ -10,6 +10,7 @@
   "scripts": {
     "install-all": "npm install && npm install --workspaces",
     "dev": "npm run dev --workspaces",
+    "dev:full": "docker-compose up -d && npm run dev",
     "build": "npm run build --workspaces",
     "test": "npm run test --workspaces",
     "backend": "npm run dev -w packages/backend",

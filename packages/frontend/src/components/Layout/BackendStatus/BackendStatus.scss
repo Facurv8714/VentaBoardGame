@@ -1,0 +1,32 @@
+.backend-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: rgb(63, 63, 70);
+}
+
+.backend-status-dot {
+  flex-shrink: 0;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 9999px;
+  background-color: rgb(249, 115, 22);
+}
+
+.backend-status-dot.healthy {
+  background-color: rgb(34, 197, 94);
+}
+
+.backend-status-dot.warning {
+  background-color: rgb(249, 115, 22);
+}
+
+.backend-status-dot.checking {
+  background-color: rgb(59, 130, 246);
+}
+
+.backend-status-text {
+  font-weight: 600;
+  white-space: nowrap;
+}

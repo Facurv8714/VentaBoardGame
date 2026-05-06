@@ -62,9 +62,9 @@ curl -X POST http://localhost:5000/api/v1/products \
   -d '{
     "sku": "TEST001",
     "name": "Test Board Game",
-    "price_clp": 50000,
+    "value_clp": 50000,
     "price_arg": 6000,
-    "price_sale": 12990,
+    "sale_price": 12990,
     "category": "Strategy",
     "stock_quantity": 10
   }'

@@ -6,9 +6,6 @@ const router = express.Router();
 // GET all customers with filters
 router.get('/', CustomerController.getAll);
 
-// GET customer quotations
-router.get('/:id/quotations', CustomerController.getQuotations);
-
 // GET customer by ID
 router.get('/:id', CustomerController.getById);
 

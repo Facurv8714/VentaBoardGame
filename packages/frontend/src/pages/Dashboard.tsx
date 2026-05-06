@@ -15,22 +15,19 @@ import {
   fetchCustomers,
   fetchDashboardStats,
   fetchProducts,
-  fetchQuotations,
   fetchRevenueTrend,
   fetchSalesByChannel,
 } from '../api/client';
 import ErrorState from '../components/common/ErrorState';
 import LoadingState from '../components/common/LoadingState';
 import StatCard from '../components/common/StatCard';
-import StatusBadge from '../components/common/StatusBadge';
-import { formatCompactNumber, formatDate, formatMoney, toNumber } from '../utils/format';
+import { formatCompactNumber, formatMoney, toNumber } from '../utils/format';
 
 export default function Dashboard() {
   const [
     statsQuery,
     customersQuery,
     productsQuery,
-    quotationsQuery,
     revenueTrendQuery,
     salesByChannelQuery,
   ] = useQueries({
@@ -38,7 +35,6 @@ export default function Dashboard() {
       { queryKey: ['dashboard-stats'], queryFn: fetchDashboardStats },
       { queryKey: ['customers'], queryFn: fetchCustomers },
       { queryKey: ['products'], queryFn: fetchProducts },
-      { queryKey: ['quotations'], queryFn: fetchQuotations },
       { queryKey: ['revenue-trend'], queryFn: fetchRevenueTrend },
       { queryKey: ['sales-by-channel'], queryFn: fetchSalesByChannel },
     ],
@@ -48,7 +44,6 @@ export default function Dashboard() {
     statsQuery,
     customersQuery,
     productsQuery,
-    quotationsQuery,
     revenueTrendQuery,
     salesByChannelQuery,
   ].some((query) => query.isLoading);
@@ -57,7 +52,6 @@ export default function Dashboard() {
     statsQuery,
     customersQuery,
     productsQuery,
-    quotationsQuery,
     revenueTrendQuery,
     salesByChannelQuery,
   ].find((query) => query.isError);
@@ -73,23 +67,14 @@ export default function Dashboard() {
   const stats = statsQuery.data;
   const customers = customersQuery.data ?? [];
   const products = productsQuery.data ?? [];
-  const quotations = quotationsQuery.data ?? [];
   const revenueTrend = revenueTrendQuery.data ?? [];
   const salesByChannel = salesByChannelQuery.data ?? {};
 
-  const activeQuotations = quotations.filter((quotation) => ['draft', 'sent'].includes(quotation.status)).length;
-  const averageProductProfit = products.length
-    ? products.reduce((sum, product) => sum + Number(product.profit || 0), 0) / products.length
-    : 0;
-  const averageSalePrice = products.length
-    ? products.reduce((sum, product) => sum + Number(product.sale_price || 0), 0) / products.length
-    : 0;
   const salesChannelRows = Object.entries(salesByChannel).map(([channel, value]) => ({
     channel,
     count: value.count,
     revenue: value.revenue,
   }));
-  const recentQuotations = quotations.slice(0, 4);
   const recentProducts = products.slice(0, 4);
 
   return (
@@ -98,26 +83,16 @@ export default function Dashboard() {
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             <p className="text-xs uppercase tracking-[0.28em] text-stone-400">Live from the API</p>
-            <h1 className="mt-3 font-['Iowan_Old_Style','Palatino_Linotype',serif] text-4xl leading-tight sm:text-5xl">
-              Tablero comercial conectado al backend real.
-            </h1>
-            <p className="mt-3 text-sm text-stone-300 sm:text-base">
-              Este resumen mezcla analytics, cotizaciones, precios y estado operativo para que podamos seguir la actividad del negocio sin salir de la app.
-            </p>
           </div>
 
           <div className="grid gap-3 rounded-[1.5rem] bg-white/6 p-4 text-sm text-stone-200 sm:grid-cols-3">
             <div>
-              <p className="text-xs uppercase tracking-[0.2em] text-stone-400">Customers</p>
+              <p className="text-xs uppercase tracking-[0.2em] text-stone-400">Clientes</p>
               <p className="mt-1 text-2xl font-semibold text-white">{formatCompactNumber(customers.length)}</p>
             </div>
             <div>
-              <p className="text-xs uppercase tracking-[0.2em] text-stone-400">Products</p>
+              <p className="text-xs uppercase tracking-[0.2em] text-stone-400">Productos</p>
               <p className="mt-1 text-2xl font-semibold text-white">{formatCompactNumber(products.length)}</p>
-            </div>
-            <div>
-              <p className="text-xs uppercase tracking-[0.2em] text-stone-400">Open quotes</p>
-              <p className="mt-1 text-2xl font-semibold text-white">{formatCompactNumber(activeQuotations)}</p>
             </div>
           </div>
         </div>
@@ -127,27 +102,27 @@ export default function Dashboard() {
         <StatCard
           label="Total revenue"
           value={formatMoney(stats?.totalRevenue)}
-          helper={`${formatCompactNumber(stats?.totalSales)} sales recorded`}
+          helper={`${formatCompactNumber(stats?.totalSales)} ventas registradas`}
           accentClass="bg-[#bf5f3f]"
         />
-        <StatCard
+        {/* <StatCard
           label="Net profit"
           value={formatMoney(stats?.totalProfit)}
           helper={`Average ticket ${formatMoney(stats?.averageSaleValue)}`}
           accentClass="bg-[#0d3b3a]"
-        />
+        /> */}
         <StatCard
-          label="Pending deposits"
+          label="Depósitos pendientes"
           value={formatMoney(stats?.pendingDeposits)}
-          helper={`Collected ${formatMoney(stats?.depositedAmount)}`}
+          helper={`Recibido ${formatMoney(stats?.depositedAmount)}`}
           accentClass="bg-[#d6a44d]"
         />
-        <StatCard
+        {/* <StatCard
           label="Average product margin"
           value={formatMoney(averageProductProfit)}
           helper={`Average sale price ${formatMoney(averageSalePrice)}`}
           accentClass="bg-[#3a5aa8]"
-        />
+        /> */}
       </section>
 
       <section className="grid gap-6 xl:grid-cols-[1.6fr_1fr]">
@@ -225,46 +200,7 @@ export default function Dashboard() {
 
       <section className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
         <div className="rounded-[1.75rem] border border-stone-200 bg-white p-5 shadow-[0_18px_50px_rgba(67,44,24,0.08)]">
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <p className="text-xs uppercase tracking-[0.24em] text-stone-500">Recent quotations</p>
-              <h2 className="mt-2 font-['Iowan_Old_Style','Palatino_Linotype',serif] text-3xl text-stone-900">
-                Negotiation pipeline
-              </h2>
-            </div>
-            <Link className="text-sm font-medium text-[#bf5f3f]" to="/quotations">
-              View all
-            </Link>
-          </div>
 
-          <div className="mt-5 space-y-3">
-            {recentQuotations.length === 0 ? (
-              <p className="rounded-2xl bg-stone-50 px-4 py-6 text-sm text-stone-500">
-                No quotations available yet.
-              </p>
-            ) : (
-              recentQuotations.map((quotation) => (
-                <div className="rounded-[1.4rem] border border-stone-200 bg-stone-50/80 px-4 py-4" key={quotation.id}>
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                      <p className="text-sm font-semibold text-stone-900">{quotation.quotation_number}</p>
-                      <p className="text-sm text-stone-600">{quotation.Customer?.name ?? 'Unknown customer'}</p>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <StatusBadge status={quotation.status} />
-                      <span className="text-sm font-semibold text-stone-900">
-                        {formatMoney(quotation.final_amount ?? quotation.total_amount_sale)}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="mt-3 flex flex-wrap gap-4 text-xs uppercase tracking-[0.18em] text-stone-500">
-                    <span>Valid until {formatDate(quotation.valid_until)}</span>
-                    <span>{quotation.QuotationItems?.length ?? 0} items</span>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
         </div>
 
         <div className="rounded-[1.75rem] border border-stone-200 bg-white p-5 shadow-[0_18px_50px_rgba(67,44,24,0.08)]">

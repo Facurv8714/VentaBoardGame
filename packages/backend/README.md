@@ -77,18 +77,8 @@ npm start
 - `GET /api/v1/customers` - List customers
 - `POST /api/v1/customers` - Create customer
 - `PUT /api/v1/customers/:id` - Update customer
-- `GET /api/v1/customers/:id/quotations` - Get customer quotations
 - `GET /api/v1/customers/:id` - Get customer details
 - `DELETE /api/v1/customers/:id` - Delete customer
-
-### Quotations
-- `GET /api/v1/quotations` - List quotations
-- `GET /api/v1/quotations/:id` - Get quotation with items
-- `GET /api/v1/quotations/number/:number` - Get quotation by number
-- `POST /api/v1/quotations` - Create quotation
-- `PUT /api/v1/quotations/:id` - Update quotation
-- `DELETE /api/v1/quotations/:id` - Delete quotation
-- `POST /api/v1/quotations/:id/send` - Send quotation
 
 ### Sales
 - `GET /api/v1/sales` - List sales

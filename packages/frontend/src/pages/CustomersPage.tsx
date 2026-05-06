@@ -243,11 +243,7 @@ export default function CustomersPage() {
 
   return (
     <div className="space-y-8">
-      <PageHeader
-        eyebrow="CRM"
-        title="Customer relationships with live backend data."
-        description="You can now add and update customer records from the same frontend that consumes the live backend."
-      />
+      <PageHeader eyebrow="Clientes" />
 
       <section className="grid gap-4 md:grid-cols-3">
         <div className="rounded-[1.6rem] bg-[#0d3b3a] px-5 py-5 text-white">
@@ -382,19 +378,15 @@ export default function CustomersPage() {
               <button className={secondaryButtonClassName} onClick={handleResetForm} type="button">
                 {selectedCustomer ? 'Start a new customer' : 'Reset form'}
               </button>
+              <DangerZone
+                actionLabel="Delete selected customer"
+                confirmLabel={selectedCustomer ? `Confirm delete ${selectedCustomer.name}` : 'Confirm delete customer'}
+                disabled={!selectedCustomer}
+                isPending={deleteMutation.isPending}
+                onConfirm={handleDeleteCustomer}
+                pendingLabel="Deleting customer..."
+              />
             </div>
-
-            <DangerZone
-              actionLabel="Delete selected customer"
-              confirmLabel={selectedCustomer ? `Confirm delete ${selectedCustomer.name}` : 'Confirm delete customer'}
-              description="Deleting a customer removes the profile from the registry. If there are linked records that prevent deletion, the backend response will appear here."
-              disabled={!selectedCustomer}
-              disabledMessage="Select a customer from the table to enable deletion."
-              isPending={deleteMutation.isPending}
-              onConfirm={handleDeleteCustomer}
-              pendingLabel="Deleting customer..."
-              title="Remove customer"
-            />
           </form>
         </FormCard>
 

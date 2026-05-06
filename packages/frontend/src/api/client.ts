@@ -11,8 +11,6 @@ import type {
   ExchangeRatesPayload,
   Product,
   ProductPayload,
-  Quotation,
-  QuotationPayload,
   RevenueTrendPoint,
   Sale,
   SalePayload,
@@ -95,31 +93,6 @@ export async function updateCustomer(id: number, payload: Partial<CustomerPayloa
 export async function deleteCustomer(id: number) {
   const { data } = await api.delete<ApiMessageResponse>(`/customers/${id}`);
   return data.message;
-}
-
-export async function fetchQuotations() {
-  const { data } = await api.get<ApiResponse<Quotation[]>>('/quotations');
-  return unwrapData(data);
-}
-
-export async function createQuotation(payload: QuotationPayload) {
-  const { data } = await api.post<ApiResponse<Quotation>>('/quotations', payload);
-  return unwrapData(data);
-}
-
-export async function updateQuotation(id: number, payload: Partial<QuotationPayload> & { status?: string }) {
-  const { data } = await api.put<ApiResponse<Quotation>>(`/quotations/${id}`, payload);
-  return unwrapData(data);
-}
-
-export async function deleteQuotation(id: number) {
-  const { data } = await api.delete<ApiMessageResponse>(`/quotations/${id}`);
-  return data.message;
-}
-
-export async function sendQuotation(id: number) {
-  const { data } = await api.post<ApiResponse<Quotation>>(`/quotations/${id}/send`);
-  return unwrapData(data);
 }
 
 export async function fetchSales() {

@@ -31,16 +31,6 @@ export class CustomerController {
     }
   }
 
-  async getQuotations(req: Request, res: Response, next: NextFunction) {
-    try {
-      const customerId = parseIdParam(req.params.id);
-      const quotations = await CustomerService.getCustomerQuotations(customerId);
-      res.json({ success: true, data: quotations });
-    } catch (error) {
-      next(error);
-    }
-  }
-
   async create(req: Request, res: Response, next: NextFunction) {
     try {
       const customer = await CustomerService.createCustomer(req.body);

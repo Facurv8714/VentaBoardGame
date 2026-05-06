@@ -1,7 +1,5 @@
 import Customer from '../models/Customer.js';
 import { Op } from 'sequelize';
-import Quotation from '../models/Quotation.js';
-import QuotationItem from '../models/QuotationItem.js';
 import Product from '../models/Product.js';
 import { AppError } from '../middleware/errorHandler.js';
 
@@ -34,16 +32,6 @@ export class CustomerService {
       throw new AppError(404, `Customer with ID ${id} not found`);
     }
     return customer;
-  }
-
-  async getCustomerQuotations(id: number) {
-    await this.getCustomerById(id);
-
-    return Quotation.findAll({
-      where: { customer_id: id },
-      include: [{ model: QuotationItem, include: [Product] }],
-      order: [['created_at', 'DESC']],
-    });
   }
 
   async createCustomer(data: any) {

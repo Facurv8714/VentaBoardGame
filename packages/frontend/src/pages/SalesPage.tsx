@@ -310,11 +310,7 @@ export default function SalesPage() {
 
   return (
     <div className="space-y-8">
-      <PageHeader
-        eyebrow="Operations"
-        title="Sales flow integrated with delivery and deposits."
-        description="The frontend can now create and update sales while keeping deposit tracking and delivery status synced with the backend."
-      />
+      <PageHeader eyebrow="Ventas" />
 
       <section className="grid gap-4 md:grid-cols-3">
         <div className="rounded-[1.6rem] bg-[#0d3b3a] px-5 py-5 text-white">
@@ -517,19 +513,17 @@ export default function SalesPage() {
               <button className={secondaryButtonClassName} onClick={handleResetForm} type="button">
                 {selectedSale ? 'Start a new sale' : 'Reset form'}
               </button>
+              <DangerZone
+                actionLabel="Delete selected sale"
+                confirmLabel={selectedSale ? `Confirm delete ${selectedSale.sale_number}` : 'Confirm delete sale'}
+                disabled={!selectedSale}
+                isPending={deleteMutation.isPending}
+                onConfirm={handleDeleteSale}
+                pendingLabel="Deleting sale..."
+              />
             </div>
 
-            <DangerZone
-              actionLabel="Delete selected sale"
-              confirmLabel={selectedSale ? `Confirm delete ${selectedSale.sale_number}` : 'Confirm delete sale'}
-              description="Deleting a sale updates the operational ledger and the dashboard metrics. Use it when a record was created by mistake or should no longer count."
-              disabled={!selectedSale}
-              disabledMessage="Select a sale from the table to enable deletion."
-              isPending={deleteMutation.isPending}
-              onConfirm={handleDeleteSale}
-              pendingLabel="Deleting sale..."
-              title="Remove sale"
-            />
+
           </form>
         </FormCard>
 

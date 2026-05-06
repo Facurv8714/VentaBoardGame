@@ -75,58 +75,6 @@ export interface CustomerPayload {
   is_active?: boolean;
 }
 
-export interface QuotationItem {
-  id: number;
-  quotation_id: number;
-  product_id: number;
-  quantity: number;
-  unit_price: string;
-  line_total: string | null;
-  discount_percent: string;
-  notes: string | null;
-  Product?: Product;
-}
-
-export interface QuotationItemPayload {
-  product_id: number;
-  quantity: number;
-  unit_price?: number;
-  discount_percent?: number;
-  notes?: string | null;
-}
-
-export interface Quotation {
-  id: number;
-  quotation_number: string;
-  customer_id: number;
-  total_amount_clp: string | null;
-  total_amount_arg: string | null;
-  total_amount_sale: string | null;
-  discount_percent: string;
-  discount_amount: string | null;
-  tax_amount: string | null;
-  final_amount: string | null;
-  status: string;
-  notes: string | null;
-  validity_days: number;
-  valid_until: string | null;
-  sent_at: string | null;
-  accepted_at: string | null;
-  createdAt: string;
-  updatedAt: string;
-  Customer?: Customer;
-  QuotationItems?: QuotationItem[];
-}
-
-export interface QuotationPayload {
-  customer_id: number;
-  validity_days?: number;
-  notes?: string | null;
-  discount_percent?: number;
-  tax_amount?: number;
-  items: QuotationItemPayload[];
-}
-
 export interface Sale {
   id: number;
   sale_number: string;

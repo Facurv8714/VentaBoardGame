@@ -8,7 +8,6 @@ import './models/index.js';
 // Import routes
 import productRoutes from './routes/products.js';
 import customerRoutes from './routes/customers.js';
-import quotationRoutes from './routes/quotations.js';
 import salesRoutes from './routes/sales.js';
 import dashboardRoutes from './routes/dashboard.js';
 import settingsRoutes from './routes/settings.js';
@@ -55,7 +54,6 @@ app.get('/api/v1/health', async (req, res) => {
 // Mount API routes
 app.use('/api/v1/products', productRoutes);
 app.use('/api/v1/customers', customerRoutes);
-app.use('/api/v1/quotations', quotationRoutes);
 app.use('/api/v1/sales', salesRoutes);
 app.use('/api/v1/dashboard', dashboardRoutes);
 app.use('/api/v1/settings', settingsRoutes);
