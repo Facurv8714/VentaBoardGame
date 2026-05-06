@@ -8,24 +8,25 @@ import {
   fetchSales,
   getApiErrorMessage,
   updateSale,
-} from '../api/client';
-import DangerZone from '../components/common/DangerZone';
-import FormCard from '../components/common/FormCard';
-import DataTable, { type DataTableColumn } from '../components/common/DataTable';
-import ErrorState from '../components/common/ErrorState';
-import FormattedNumberInput from '../components/common/FormattedNumberInput';
-import LoadingState from '../components/common/LoadingState';
-import PageHeader from '../components/common/PageHeader';
-import StatusBadge from '../components/common/StatusBadge';
-import type { Product, Sale, SalePayload } from '../types/api';
-import { formatCompactNumber, formatDateTime, formatMoney, formatTitleCase } from '../utils/format';
+} from '../../api/client';
+import DangerZone from '../../components/common/DangerZone';
+import FormCard from '../../components/common/FormCard';
+import DataTable, { type DataTableColumn } from '../../components/common/DataTable';
+import ErrorState from '../../components/common/ErrorState';
+import FormattedNumberInput from '../../components/common/FormattedNumberInput';
+import LoadingState from '../../components/common/LoadingState';
+import PageHeader from '../../components/common/PageHeader';
+import StatusBadge from '../../components/common/StatusBadge';
+import type { Product, Sale, SalePayload } from '../../types/api';
+import { formatCompactNumber, formatDateTime, formatMoney, formatTitleCase } from '../../utils/format';
 import {
   fieldLabelClassName,
   inputClassName,
   primaryButtonClassName,
   secondaryButtonClassName,
   textareaClassName,
-} from '../utils/formStyles';
+} from '../../utils/formStyles';
+import { SALES_CHANNELS } from './constants';
 
 interface SaleFormState {
   product_id: string;
@@ -407,27 +408,35 @@ export default function SalesPage() {
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
               <label>
                 <span className={fieldLabelClassName}>Sales channel</span>
-                <input
+                <select
                   className={inputClassName}
-                  onChange={(event) => updateFormField('sales_channel', event.target.value)}
                   value={formState.sales_channel}
-                />
+                  onChange={(event) => updateFormField('sales_channel', event.target.value)}
+                >
+                  <option value="">Seleccionar canal</option>
+
+                  {SALES_CHANNELS.map((channel) => (
+                    <option key={channel} value={channel}>
+                      {channel}
+                    </option>
+                  ))}
+                </select>
               </label>
               <label>
-                <span className={fieldLabelClassName}>Delivery status</span>
+                <span className={fieldLabelClassName}>Status envío</span>
                 <select
                   className={inputClassName}
                   onChange={(event) => updateFormField('delivery_status', event.target.value)}
                   value={formState.delivery_status}
                 >
-                  <option value="pending">Pending</option>
-                  <option value="scheduled">Scheduled</option>
-                  <option value="delivered">Delivered</option>
+                  <option value="pending">Pendiente</option>
+                  <option value="scheduled">Programado</option>
+                  <option value="delivered">Entregado</option>
                   <option value="cancelled">Cancelled</option>
                 </select>
               </label>
               <label>
-                <span className={fieldLabelClassName}>Delivery date</span>
+                <span className={fieldLabelClassName}>Fecha de envío</span>
                 <input
                   className={inputClassName}
                   onChange={(event) => updateFormField('delivery_date', event.target.value)}
@@ -436,16 +445,15 @@ export default function SalesPage() {
                 />
               </label>
               <label>
-                <span className={fieldLabelClassName}>Internal status</span>
+                <span className={fieldLabelClassName}>Status interno</span>
                 <select
                   className={inputClassName}
                   onChange={(event) => updateFormField('status', event.target.value)}
                   value={formState.status}
                 >
-                  <option value="pending">Pending</option>
-                  <option value="confirmed">Confirmed</option>
-                  <option value="delivered">Delivered</option>
-                  <option value="cancelled">Cancelled</option>
+                  <option value="pending">Pendiente</option>
+                  <option value="confirmed">Pagó seña</option>
+                  <option value="delivered">Pagó todo</option>
                 </select>
               </label>
             </div>
@@ -508,18 +516,18 @@ export default function SalesPage() {
 
             <div className="flex flex-wrap gap-3">
               <button className={primaryButtonClassName} disabled={saleMutation.isPending} type="submit">
-                {saleMutation.isPending ? 'Saving...' : selectedSale ? 'Update sale' : 'Create sale'}
+                {saleMutation.isPending ? 'Guardando...' : selectedSale ? 'Actualizar venta' : 'Crear venta'}
               </button>
               <button className={secondaryButtonClassName} onClick={handleResetForm} type="button">
-                {selectedSale ? 'Start a new sale' : 'Reset form'}
+                {selectedSale ? 'Nueva venta' : 'Resetear form'}
               </button>
               <DangerZone
-                actionLabel="Delete selected sale"
-                confirmLabel={selectedSale ? `Confirm delete ${selectedSale.sale_number}` : 'Confirm delete sale'}
+                actionLabel="Eliminar venta"
+                confirmLabel={selectedSale ? `Confirmar eliminar ${selectedSale.sale_number}` : 'Confirmar eliminar venta'}
                 disabled={!selectedSale}
                 isPending={deleteMutation.isPending}
                 onConfirm={handleDeleteSale}
-                pendingLabel="Deleting sale..."
+                pendingLabel="Eliminando venta..."
               />
             </div>
 

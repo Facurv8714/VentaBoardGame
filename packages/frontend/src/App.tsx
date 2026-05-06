@@ -1,10 +1,10 @@
 import { BrowserRouter as Router, Navigate, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import Layout from './components/Layout/Layout';
-import CustomersPage from './pages/CustomersPage';
+import CustomersPage from './pages/CustomersPage/CustomersPage';
 import Dashboard from './pages/Dashboard';
 import ProductsPage from './pages/ProductsPage/ProductsPage';
-import SalesPage from './pages/SalesPage';
+import SalesPage from './pages/SalesPage/SalesPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {

@@ -27,6 +27,8 @@ export class ProductService {
 
   async createProduct(data: any) {
     this.validateProductPayload(data, true);
+    await this.ensureUniqueName(data.name);
+
     const pricing = await this.buildCalculatedFields(data);
 
     return Product.create({
@@ -42,6 +44,10 @@ export class ProductService {
   async updateProduct(id: number, data: any) {
     const product = await this.getProductById(id);
     this.validateProductPayload(data, false);
+
+    if (data.name) {
+      await this.ensureUniqueName(data.name, id);
+    }
 
     const nextName = data.name !== undefined ? String(data.name).trim() : product.name;
     const nextObservation = data.observation !== undefined ? data.observation?.trim() || null : product.observation;
@@ -117,6 +123,30 @@ export class ProductService {
 
     if (data.sale_price !== undefined && (!Number.isFinite(Number(data.sale_price)) || Number(data.sale_price) < 0)) {
       throw new AppError(400, 'sale_price must be a non-negative number');
+    }
+  }
+
+  private normalizeName(name: string) {
+    return name.trim().toLowerCase();
+  }
+
+  private async ensureUniqueName(name: string, excludeId?: number) {
+    const normalized = this.normalizeName(name);
+
+    const where: any = {
+      name: {
+        [Op.iLike]: normalized,
+      },
+    };
+
+    if (excludeId) {
+      where.id = { [Op.ne]: excludeId };
+    }
+
+    const existing = await Product.findOne({ where });
+
+    if (existing) {
+      throw new AppError(409, `El juego "${name}" ya existe`);
     }
   }
 

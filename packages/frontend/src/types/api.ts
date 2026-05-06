@@ -49,15 +49,12 @@ export interface ExchangeRatesPayload {
 export interface Customer {
   id: number;
   name: string;
-  email: string | null;
-  phone: string | null;
-  address: string | null;
-  city: string | null;
-  country: string | null;
-  tax_id: string | null;
-  company_name: string | null;
-  notes: string | null;
-  is_active: boolean;
+  email?: string | null;
+  phone?: string | null;
+  province?: string | null;
+  address?: string | null;
+  notes?: string | null;
+  requires_shipping: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -66,13 +63,10 @@ export interface CustomerPayload {
   name: string;
   email?: string | null;
   phone?: string | null;
+  province?: string | null;
   address?: string | null;
-  city?: string | null;
-  country?: string | null;
-  tax_id?: string | null;
-  company_name?: string | null;
   notes?: string | null;
-  is_active?: boolean;
+  requires_shipping: boolean;
 }
 
 export interface Sale {

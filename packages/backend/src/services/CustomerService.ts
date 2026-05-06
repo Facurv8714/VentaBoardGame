@@ -1,29 +1,28 @@
 import Customer from '../models/Customer.js';
 import { Op } from 'sequelize';
-import Product from '../models/Product.js';
 import { AppError } from '../middleware/errorHandler.js';
 
 export class CustomerService {
-  async getAllCustomers(filters?: { active?: boolean; country?: string; search?: string }) {
+  async getAllCustomers(filters?: { province?: string; search?: string }) {
     const where: any = {};
-    
-    if (filters?.active !== undefined) {
-      where.is_active = filters.active;
+
+    if (filters?.province) {
+      where.province = filters.province;
     }
-    
-    if (filters?.country) {
-      where.country = filters.country;
-    }
-    
+
     if (filters?.search) {
       where[Op.or] = [
         { name: { [Op.iLike]: `%${filters.search}%` } },
         { email: { [Op.iLike]: `%${filters.search}%` } },
-        { company_name: { [Op.iLike]: `%${filters.search}%` } },
+        { phone: { [Op.iLike]: `%${filters.search}%` } },
+        { province: { [Op.iLike]: `%${filters.search}%` } },
       ];
     }
 
-    return Customer.findAll({ where, order: [['name', 'ASC']] });
+    return Customer.findAll({
+      where,
+      order: [['name', 'ASC']],
+    });
   }
 
   async getCustomerById(id: number) {
@@ -39,9 +38,17 @@ export class CustomerService {
       throw new AppError(400, 'Customer name is required');
     }
 
-    // Check for duplicate email if provided
+    // Normalizar email
     if (data.email) {
-      const existingEmail = await Customer.findOne({ where: { email: data.email } });
+      data.email = data.email.trim().toLowerCase();
+    }
+
+    // Check duplicate email
+    if (data.email) {
+      const existingEmail = await Customer.findOne({
+        where: { email: data.email },
+      });
+
       if (existingEmail) {
         throw new AppError(409, `Customer with email ${data.email} already exists`);
       }
@@ -52,10 +59,17 @@ export class CustomerService {
 
   async updateCustomer(id: number, data: any) {
     const customer = await this.getCustomerById(id);
-    
-    // Check for email conflicts if updating email
+
+    if (data.email) {
+      data.email = data.email.trim().toLowerCase();
+    }
+
+    // Check email conflict
     if (data.email && data.email !== customer.email) {
-      const existingEmail = await Customer.findOne({ where: { email: data.email } });
+      const existingEmail = await Customer.findOne({
+        where: { email: data.email },
+      });
+
       if (existingEmail) {
         throw new AppError(409, `Customer with email ${data.email} already exists`);
       }
@@ -68,10 +82,6 @@ export class CustomerService {
     const customer = await this.getCustomerById(id);
     await customer.destroy();
     return { message: 'Customer deleted successfully' };
-  }
-
-  async getActiveCustomers() {
-    return Customer.findAll({ where: { is_active: true }, order: [['name', 'ASC']] });
   }
 }
 

@@ -2,19 +2,19 @@ import { Request, Response, NextFunction } from 'express';
 import CustomerService from '../services/CustomerService.js';
 import {
   parseIdParam,
-  parseOptionalBooleanQuery,
   parseOptionalStringQuery,
 } from '../utils/request.js';
 
 export class CustomerController {
   async getAll(req: Request, res: Response, next: NextFunction) {
     try {
-      const { active, country, search } = req.query;
+      const { province, search } = req.query;
+
       const customers = await CustomerService.getAllCustomers({
-        active: parseOptionalBooleanQuery(active, 'active'),
-        country: parseOptionalStringQuery(country, 'country'),
+        province: parseOptionalStringQuery(province, 'province'),
         search: parseOptionalStringQuery(search, 'search'),
       });
+
       res.json({ success: true, data: customers });
     } catch (error) {
       next(error);

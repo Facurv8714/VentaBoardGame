@@ -6,35 +6,33 @@ import {
   fetchCustomers,
   getApiErrorMessage,
   updateCustomer,
-} from '../api/client';
-import DangerZone from '../components/common/DangerZone';
-import FormCard from '../components/common/FormCard';
-import DataTable, { type DataTableColumn } from '../components/common/DataTable';
-import ErrorState from '../components/common/ErrorState';
-import LoadingState from '../components/common/LoadingState';
-import PageHeader from '../components/common/PageHeader';
-import StatusBadge from '../components/common/StatusBadge';
-import type { Customer, CustomerPayload } from '../types/api';
-import { formatCompactNumber, formatDate } from '../utils/format';
+} from '../../api/client';
+import DangerZone from '../../components/common/DangerZone';
+import FormCard from '../../components/common/FormCard';
+import DataTable, { type DataTableColumn } from '../../components/common/DataTable';
+import ErrorState from '../../components/common/ErrorState';
+import LoadingState from '../../components/common/LoadingState';
+import PageHeader from '../../components/common/PageHeader';
+import StatusBadge from '../../components/common/StatusBadge';
+import type { Customer, CustomerPayload } from '../../types/api';
+import { formatCompactNumber, formatDate } from '../../utils/format';
 import {
   fieldLabelClassName,
   inputClassName,
   primaryButtonClassName,
   secondaryButtonClassName,
   textareaClassName,
-} from '../utils/formStyles';
+} from '../../utils/formStyles';
+import { ARG_PROVINCES } from './constants';
 
 interface CustomerFormState {
   name: string;
   email: string;
   phone: string;
+  province: string;
   address: string;
-  city: string;
-  country: string;
-  tax_id: string;
-  company_name: string;
   notes: string;
-  is_active: boolean;
+  requires_shipping: boolean;
 }
 
 const columns: DataTableColumn<Customer>[] = [
@@ -44,7 +42,6 @@ const columns: DataTableColumn<Customer>[] = [
     render: (customer) => (
       <div>
         <p className="font-semibold text-stone-900">{customer.name}</p>
-        <p className="text-sm text-stone-500">{customer.company_name ?? 'Individual buyer'}</p>
       </div>
     ),
   },
@@ -53,30 +50,29 @@ const columns: DataTableColumn<Customer>[] = [
     header: 'Contact',
     render: (customer) => (
       <div className="space-y-1">
-        <p>{customer.email ?? 'No email'}</p>
-        <p className="text-xs text-stone-500">{customer.phone ?? 'No phone'}</p>
+        <p>{customer.email ?? 'Sin email'}</p>
+        <p className="text-xs text-stone-500">{customer.phone ?? 'Sin telefono'}</p>
       </div>
     ),
   },
   {
     key: 'location',
-    header: 'Location',
+    header: 'Provincia',
     render: (customer) => (
       <div>
-        <p>{customer.city ?? 'No city'}</p>
-        <p className="text-xs text-stone-500">{customer.country ?? 'No country'}</p>
+        <p>{customer.province ?? 'Sin provincia'}</p>
       </div>
     ),
   },
   {
-    key: 'created',
-    header: 'Added',
-    render: (customer) => formatDate(customer.createdAt),
+    key: 'notes',
+    header: 'Notas',
+    render: (customer) => customer.notes ?? 'Sin notas',
   },
   {
-    key: 'status',
-    header: 'Status',
-    render: (customer) => <StatusBadge status={customer.is_active ? 'accepted' : 'cancelled'} />,
+    key: 'requires_shipping',
+    header: 'Requiere envío',
+    render: (customer) => <StatusBadge status={customer.requires_shipping ? 'Si' : 'No'} />,
   },
 ];
 
@@ -85,13 +81,10 @@ function createEmptyCustomerFormState(): CustomerFormState {
     name: '',
     email: '',
     phone: '',
+    province: '',
     address: '',
-    city: '',
-    country: '',
-    tax_id: '',
-    company_name: '',
     notes: '',
-    is_active: true,
+    requires_shipping: false,
   };
 }
 
@@ -100,13 +93,10 @@ function createCustomerFormState(customer: Customer): CustomerFormState {
     name: customer.name,
     email: customer.email ?? '',
     phone: customer.phone ?? '',
+    province: customer.province ?? '',
     address: customer.address ?? '',
-    city: customer.city ?? '',
-    country: customer.country ?? '',
-    tax_id: customer.tax_id ?? '',
-    company_name: customer.company_name ?? '',
     notes: customer.notes ?? '',
-    is_active: customer.is_active,
+    requires_shipping: customer.requires_shipping ?? false,
   };
 }
 
@@ -115,13 +105,10 @@ function buildCustomerPayload(form: CustomerFormState): CustomerPayload {
     name: form.name.trim(),
     email: form.email.trim() || null,
     phone: form.phone.trim() || null,
+    province: form.province.trim() || null,
     address: form.address.trim() || null,
-    city: form.city.trim() || null,
-    country: form.country.trim() || null,
-    tax_id: form.tax_id.trim() || null,
-    company_name: form.company_name.trim() || null,
     notes: form.notes.trim() || null,
-    is_active: form.is_active,
+    requires_shipping: form.requires_shipping,
   };
 }
 
@@ -147,12 +134,11 @@ export default function CustomersPage() {
       return createCustomer(payload);
     },
     onSuccess: async (customer) => {
-      setFeedback(selectedCustomerId ? 'Customer updated successfully.' : 'Customer created successfully.');
+      setFeedback(selectedCustomerId ? 'Cliente actualizado correctamente.' : 'Cliente creado correctamente.');
       setSelectedCustomerId(customer.id);
       setFormState(createCustomerFormState(customer));
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['customers'] }),
-        queryClient.invalidateQueries({ queryKey: ['quotations'] }),
       ]);
     },
   });
@@ -165,7 +151,6 @@ export default function CustomersPage() {
       setFormState(createEmptyCustomerFormState());
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['customers'] }),
-        queryClient.invalidateQueries({ queryKey: ['quotations'] }),
         queryClient.invalidateQueries({ queryKey: ['sales'] }),
       ]);
     },
@@ -183,7 +168,7 @@ export default function CustomersPage() {
       return true;
     }
 
-    return [customer.name, customer.email ?? '', customer.company_name ?? '', customer.country ?? '']
+    return [customer.name, customer.email ?? '', customer.province ?? '']
       .join(' ')
       .toLowerCase()
       .includes(query);
@@ -197,8 +182,7 @@ export default function CustomersPage() {
     return <ErrorState title="Customers unavailable" error={customersQuery.error} />;
   }
 
-  const activeCustomers = customers.filter((customer) => customer.is_active).length;
-  const countries = new Set(customers.map((customer) => customer.country).filter(Boolean));
+  const provinces = new Set(customers.map((customer) => customer.province).filter(Boolean));
 
   function handleSelectCustomer(customer: Customer) {
     setSelectedCustomerId(customer.id);
@@ -250,39 +234,39 @@ export default function CustomersPage() {
           <p className="text-xs uppercase tracking-[0.2em] text-teal-100">Customers</p>
           <p className="mt-2 text-3xl font-semibold">{formatCompactNumber(customers.length)}</p>
         </div>
-        <div className="rounded-[1.6rem] bg-[#bf5f3f] px-5 py-5 text-white">
+        {/* <div className="rounded-[1.6rem] bg-[#bf5f3f] px-5 py-5 text-white">
           <p className="text-xs uppercase tracking-[0.2em] text-orange-100">Active</p>
           <p className="mt-2 text-3xl font-semibold">{formatCompactNumber(activeCustomers)}</p>
-        </div>
+        </div> */}
         <div className="rounded-[1.6rem] bg-[#d6a44d] px-5 py-5 text-stone-950">
-          <p className="text-xs uppercase tracking-[0.2em] text-stone-700">Countries</p>
-          <p className="mt-2 text-3xl font-semibold">{formatCompactNumber(countries.size)}</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-stone-700">Provincias</p>
+          <p className="mt-2 text-3xl font-semibold">{formatCompactNumber(provinces.size)}</p>
         </div>
       </section>
 
       <section className="grid gap-6 xl:grid-cols-[minmax(0,1.08fr)_minmax(0,1.12fr)]">
         <FormCard
-          description="Create a new buyer profile or click an existing row to update contact details, geography and notes."
-          eyebrow="Customer form"
-          title={selectedCustomer ? `Editing ${selectedCustomer.name}` : 'Create customer'}
+          eyebrow="Form cliente"
+          title={selectedCustomer ? `Editando cliente: ${selectedCustomer.name}` : 'Nuevo cliente'}
         >
           <form className="space-y-4" onSubmit={handleSubmit}>
             <div className="grid gap-4 md:grid-cols-2">
               <label>
-                <span className={fieldLabelClassName}>Name</span>
+                <span className={fieldLabelClassName}>Nombre</span>
                 <input
                   className={inputClassName}
-                  onChange={(event) => updateFormField('name', event.target.value)}
+                  onChange={(e) => updateFormField('name', e.target.value)}
                   required
                   value={formState.name}
                 />
               </label>
+
               <label>
-                <span className={fieldLabelClassName}>Company</span>
+                <span className={fieldLabelClassName}>Teléfono</span>
                 <input
                   className={inputClassName}
-                  onChange={(event) => updateFormField('company_name', event.target.value)}
-                  value={formState.company_name}
+                  onChange={(e) => updateFormField('phone', e.target.value)}
+                  value={formState.phone}
                 />
               </label>
             </div>
@@ -291,100 +275,80 @@ export default function CustomersPage() {
               <label>
                 <span className={fieldLabelClassName}>Email</span>
                 <input
-                  className={inputClassName}
-                  onChange={(event) => updateFormField('email', event.target.value)}
                   type="email"
+                  className={inputClassName}
+                  onChange={(e) => updateFormField('email', e.target.value)}
                   value={formState.email}
                 />
               </label>
-              <label>
-                <span className={fieldLabelClassName}>Phone</span>
-                <input
-                  className={inputClassName}
-                  onChange={(event) => updateFormField('phone', event.target.value)}
-                  value={formState.phone}
-                />
-              </label>
-            </div>
 
-            <div className="grid gap-4 md:grid-cols-2">
               <label>
-                <span className={fieldLabelClassName}>City</span>
-                <input
+                <span className={fieldLabelClassName}>Provincia</span>
+                <select
                   className={inputClassName}
-                  onChange={(event) => updateFormField('city', event.target.value)}
-                  value={formState.city}
-                />
-              </label>
-              <label>
-                <span className={fieldLabelClassName}>Country</span>
-                <input
-                  className={inputClassName}
-                  onChange={(event) => updateFormField('country', event.target.value)}
-                  value={formState.country}
-                />
-              </label>
-            </div>
+                  value={formState.province}
+                  onChange={(e) => updateFormField('province', e.target.value)}
+                >
+                  <option value="">Seleccionar provincia</option>
 
-            <div className="grid gap-4 md:grid-cols-2">
-              <label>
-                <span className={fieldLabelClassName}>Tax ID</span>
-                <input
-                  className={inputClassName}
-                  onChange={(event) => updateFormField('tax_id', event.target.value)}
-                  value={formState.tax_id}
-                />
-              </label>
-              <label className="flex items-end gap-3 rounded-2xl border border-stone-200 bg-stone-50 px-4 py-3">
-                <input
-                  checked={formState.is_active}
-                  className="h-4 w-4 rounded border-stone-300 text-[#bf5f3f] focus:ring-[#bf5f3f]"
-                  onChange={(event) => updateFormField('is_active', event.target.checked)}
-                  type="checkbox"
-                />
-                <span>
-                  <span className={fieldLabelClassName}>Status</span>
-                  <span className="block text-sm text-stone-700">Keep this customer active</span>
-                </span>
+                  {ARG_PROVINCES.map((province) => (
+                    <option key={province} value={province}>
+                      {province}
+                    </option>
+                  ))}
+                </select>
               </label>
             </div>
 
             <label>
-              <span className={fieldLabelClassName}>Address</span>
+              <span className={fieldLabelClassName}>Dirección</span>
               <textarea
                 className={textareaClassName}
-                onChange={(event) => updateFormField('address', event.target.value)}
+                onChange={(e) => updateFormField('address', e.target.value)}
                 value={formState.address}
               />
             </label>
 
             <label>
-              <span className={fieldLabelClassName}>Notes</span>
+              <span className={fieldLabelClassName}>Notas</span>
               <textarea
                 className={textareaClassName}
-                onChange={(event) => updateFormField('notes', event.target.value)}
+                onChange={(e) => updateFormField('notes', e.target.value)}
                 value={formState.notes}
               />
             </label>
 
-            {feedback ? (
-              <p className="rounded-2xl bg-stone-100 px-4 py-3 text-sm text-stone-700">{feedback}</p>
-            ) : null}
+            <label className="flex items-center gap-3">
+              <input
+                type="checkbox"
+                checked={formState.requires_shipping}
+                onChange={(e) => updateFormField('requires_shipping', e.target.checked)}
+              />
+              <span className="text-sm">Requiere envío</span>
+            </label>
+
+            {feedback && (
+              <p className="rounded-2xl bg-stone-100 px-4 py-3 text-sm text-stone-700">
+                {feedback}
+              </p>
+            )}
 
             <div className="flex flex-wrap gap-3">
               <button className={primaryButtonClassName} disabled={customerMutation.isPending} type="submit">
-                {customerMutation.isPending ? 'Saving...' : selectedCustomer ? 'Update customer' : 'Create customer'}
+                {customerMutation.isPending ? 'Guardando...' : selectedCustomer ? 'Actualizar' : 'Crear cliente'}
               </button>
-              <button className={secondaryButtonClassName} onClick={handleResetForm} type="button">
-                {selectedCustomer ? 'Start a new customer' : 'Reset form'}
+
+              <button className={secondaryButtonClassName} onClick={handleResetForm} type="button"  disabled={!selectedCustomer}>
+                Nuevo cliente +
               </button>
+
               <DangerZone
-                actionLabel="Delete selected customer"
-                confirmLabel={selectedCustomer ? `Confirm delete ${selectedCustomer.name}` : 'Confirm delete customer'}
+                actionLabel="Eliminar cliente"
+                confirmLabel="Confirmar eliminación"
                 disabled={!selectedCustomer}
                 isPending={deleteMutation.isPending}
                 onConfirm={handleDeleteCustomer}
-                pendingLabel="Deleting customer..."
+                pendingLabel="Eliminando..."
               />
             </div>
           </form>
